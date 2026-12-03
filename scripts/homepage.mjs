@@ -43,7 +43,7 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
   const sites = allSites.slice(0, 20);
   const origin = "https://apizhongzhuanzhan.github.io";
   const title = "API中转站推荐与使用指南｜前20名、榜单与选站方法";
-  const description = "API中转站推荐与使用指南：按公开排名精选前20家AI中转站，提供禾维AI与AI API Rank榜单入口，讲清GPT、Gemini、GLM中转站怎么选、倍率充值、缓存计费、Kiro逆向与常见问题。";
+  const description = "选 AI API 中转站，先看模型能否接入，再算一次请求实际要花多少钱。首页按公开排名列出前 20 家站点，可按模型或支付方式筛选，对照在线率、延迟与服务政策，也可进入完整目录查看其他线路。计费指南用充值比例、模型倍率和缓存读写解释账单差异；首次接入前还可查阅接口配置、密钥管理与备用线路的常见问题。";
   const toc = [["ranking", "站点清单"], ["what", "中转站是什么"], ["types", "三种服务类型"], ["price", "倍率与充值"], ["guide", "怎么选"], ["risk", "使用与避坑"], ["topics", "按模型选择"], ["faq", "常见问题"]];
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": [
     { "@type": "WebSite", "@id": `${origin}/#website`, url: `${origin}/`, name: "API 中转站评测与推荐", inLanguage: "zh-CN" },

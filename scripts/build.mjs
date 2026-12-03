@@ -35,6 +35,7 @@ const TOPICS = [
     label: "GPT 中转站",
     short: "GPT / OpenAI",
     terms: ["gpt", "openai", "chatgpt"],
+    description: "为对话、代码或多模态应用选择 GPT 中转站时，标注 OpenAI 兼容不代表支持所有接口。按公开排名比较候选站点的模型覆盖、在线率和延迟，再按接入指南核对具体模型版本、上下文长度、Responses API、工具调用与结构化输出。价格部分说明如何把充值比例、输入输出单价和缓存费用换算成一次请求的实际扣费。",
     intro: "GPT 中转站通常提供 OpenAI 兼容接口，适合对话、代码、结构化输出、工具调用与多模态任务。除了模型名，还要确认具体版本、上下文长度、Responses API、缓存和工具调用是否完整。",
   },
   {
@@ -42,6 +43,7 @@ const TOPICS = [
     label: "Claude 中转站",
     short: "Claude / Anthropic",
     terms: ["claude", "anthropic"],
+    description: "为长文本、代码或多轮 Agent 任务挑选 Claude 中转站时，先核对客户端使用原生协议还是兼容接口，再确认模型 ID 实际映射到哪个版本。专题按公开排名列出相关线路的在线率、延迟和模型覆盖；接入指南说明试用时应关注工具调用、Prompt Caching 和长输出稳定性，并用实际请求核对缓存读写与最终扣费。",
     intro: "Claude 中转站常用于长文本、代码和 Agent 任务。选择时应确认原生协议或兼容层差异，并重点测试 Prompt Caching、工具调用、长输出稳定性和具体模型映射。",
   },
   {
@@ -49,6 +51,7 @@ const TOPICS = [
     label: "Codex 中转站",
     short: "Codex",
     terms: ["codex"],
+    description: "给 Codex 选编程线路，除了响应快慢，还要看它能否在同一代码仓库里连续调用工具、复用上下文，并在请求出错后恢复。专题按公开排名列出相关中转站，方便对照模型、在线率和延迟。接入指南建议用自己的仓库跑一轮真实任务，记录首字时间、完成耗时和实际扣费；团队使用前还可按并发需求核对服务分组，设置用量上限与备用线路。",
     intro: "Codex 中转站面向编程 Agent 与仓库任务。选择时重点体验工具调用、上下文缓存、并发和错误恢复，按客户端需要的接口能力选择线路。",
   },
   {
@@ -56,6 +59,7 @@ const TOPICS = [
     label: "Gemini 中转站",
     short: "Gemini / Google",
     terms: ["gemini", "google"],
+    description: "用 Gemini 分析图片、文件或长文档，选站时要先区分 Google 原生接口与 OpenAI 兼容接口。专题按公开排名整理相关中转站的模型覆盖、在线率和响应延迟，并说明试用时如何核对模型版本、文件输入、工具调用和安全过滤。价格比较以真实请求为准，把输入输出费用、缓存读写和分组倍率算在一起，再决定项目用哪条线路。",
     intro: "Gemini 中转站常用于多模态、长上下文、代码和文档处理。需要区分原生接口与 OpenAI 兼容接口，并分别测试图片、文件、工具调用、安全过滤和模型版本。",
   },
   {
@@ -63,6 +67,7 @@ const TOPICS = [
     label: "GLM 中转站",
     short: "GLM / 智谱",
     terms: ["glm", "智谱"],
+    description: "选择智谱 GLM 中转站时，具体型号决定能否处理图片、调用工具或返回应用需要的结构化输出。专题按公开排名展示相关站点的模型覆盖、在线率与响应延迟，方便先筛选候选线路，再用真实任务核对上下文限制和流式响应。计费与接入问答解释如何按充值比例、模型和分组倍率复算扣费，以及团队上线前怎样配置独立密钥、用量限额和备用线路。",
     intro: "GLM 中转站主要提供智谱系列模型的统一 API 接入。应确认具体型号、工具调用、结构化输出、视觉能力和上下文限制。",
   },
   {
@@ -70,6 +75,7 @@ const TOPICS = [
     label: "Qwen 中转站",
     short: "Qwen / 通义千问",
     terms: ["qwen", "通义", "千问", "阿里云"],
+    description: "通义千问不同尺寸的模型适合不同任务：写代码、读图片或处理音频，不能只看线路上是否标有 Qwen。专题汇集相关 API 中转站的公开资料，可对比模型覆盖、在线率和响应延迟，再按项目需要核对模型版本、上下文长度、工具调用与兼容协议。接入指南还说明如何用真实输入比较完成效果，并把缓存读写、输入输出和分组倍率算进单次费用。",
     intro: "Qwen 中转站覆盖通义千问文本、代码和多模态模型。选择时要区分不同尺寸与用途，确认上下文、视觉或音频能力、工具调用和兼容协议。",
   },
   {
@@ -77,6 +83,7 @@ const TOPICS = [
     label: "Kimi 中转站",
     short: "Kimi / 月之暗面",
     terms: ["kimi", "moonshot", "月之暗面"],
+    description: "用 Kimi 读中文长文档或做多轮问答，先核对具体模型能接收哪些文件、能保留多少上下文，再看线路是否支持所需的工具调用。这里按公开排名整理相关 API 中转站的模型覆盖、在线率和延迟，方便选出适合试用的站点。接入指南建议用同一份文档记录首字时间、完整耗时和实际扣费，比较充值比例与缓存计费，而不只看标价。",
     intro: "Kimi 中转站常用于中文长文本、文件处理和对话场景。按模型版本、上下文长度、文件能力、工具调用和费用选择适合任务的线路。",
   },
 ];
@@ -386,7 +393,7 @@ function renderTopicPage({ topic, matches, allSites, built }) {
   const shown = matches.slice(0, PAGE_SIZE);
   const canonical = `${ORIGIN}/${topic.slug}/`;
   const title = `${topic.label}推荐｜API 中转站评测与推荐`;
-  const description = `${topic.label}专题收录 ${matches.length} 家相关 AI API 中转站公开资料，对比在线率、延迟、模型数量，并提供计费比较与接入指南。`;
+  const description = topic.description;
   const topicStats = stats(matches);
   const faq = topicFaq(topic);
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": [

@@ -62,6 +62,23 @@ test("homepage has complete SEO metadata describing the guide and top 20", async
   assert.equal(itemList.itemListElement.length, Math.min(20, siteCount));
 });
 
+test("homepage and model topics have distinct descriptions of 150–160 characters", async () => {
+  const descriptions = new Set();
+  for (const slug of ["", ...topics]) {
+    const file = path.join(slug, "index.html");
+    const html = await readFile(path.join(root, file), "utf8");
+    const tags = [...html.matchAll(/<meta name="description" content="([^"]*)"/g)];
+    assert.equal(tags.length, 1, `${file}: expected one meta description`);
+    const description = extractJsonLd(html)["@graph"].find((entry) => entry["@type"] === "CollectionPage").description;
+    const escaped = description.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#39;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    assert.equal(tags[0][1], escaped, `${file}: meta and JSON-LD descriptions differ`);
+    const length = [...description.trim()].length;
+    assert.ok(length >= 150 && length <= 160, `${file}: ${length} characters`);
+    assert.ok(!descriptions.has(description), `${file}: duplicate description`);
+    descriptions.add(description);
+  }
+});
+
 test("visible update time is a build-time Shanghai timestamp", async () => {
   const html = await readFile(path.join(root, "index.html"), "utf8");
   const generated = html.match(/<body[^>]*data-generated-at="([^"]+)"/)?.[1];
