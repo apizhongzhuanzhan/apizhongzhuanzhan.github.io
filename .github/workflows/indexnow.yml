@@ -1,0 +1,21 @@
+name: Daily IndexNow submission
+
+on:
+  schedule:
+    - cron: "47 3 * * *" # 11:47 in Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Submit homepage and model topics
+        run: node scripts/submit-indexnow.mjs
