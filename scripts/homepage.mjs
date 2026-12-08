@@ -46,7 +46,7 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
   const description = "选 AI API 中转站，先看模型能否接入，再算一次请求实际要花多少钱。首页按公开排名列出前 20 家站点，可按模型或支付方式筛选，对照在线率、延迟与服务政策，也可进入完整目录查看其他线路。计费指南用充值比例、模型倍率和缓存读写解释账单差异；首次接入前还可查阅接口配置、密钥管理与备用线路的常见问题。";
   const toc = [["ranking", "站点清单"], ["what", "中转站是什么"], ["types", "三种服务类型"], ["price", "倍率与充值"], ["guide", "怎么选"], ["risk", "使用与避坑"], ["topics", "按模型选择"], ["faq", "常见问题"]];
   const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": [
-    { "@type": "WebSite", "@id": `${origin}/#website`, url: `${origin}/`, name: "API 中转站评测与推荐", inLanguage: "zh-CN" },
+    { "@type": "WebSite", "@id": `${origin}/#website`, url: `${origin}/`, name: "中转站指南", inLanguage: "zh-CN" },
     { "@type": "CollectionPage", "@id": `${origin}/#webpage`, url: `${origin}/`, name: title, description, dateModified: built.iso, inLanguage: "zh-CN", isPartOf: { "@id": `${origin}/#website` }, mainEntity: { "@id": `${origin}/#ranking` }, breadcrumb: { "@id": `${origin}/#breadcrumb` } },
     { "@type": "BreadcrumbList", "@id": `${origin}/#breadcrumb`, itemListElement: [{ "@type": "ListItem", position: 1, name: "中转站指南", item: `${origin}/` }] },
     { "@type": "ItemList", "@id": `${origin}/#ranking`, name: "值得长期用的 API中转站推荐前20名", numberOfItems: sites.length, itemListOrder: "https://schema.org/ItemListOrderAscending", itemListElement: sites.map((site) => ({ "@type": "ListItem", position: site.rank, item: { "@type": "Service", name: site.name, url: site.url, serviceType: "AI API 中转服务" } })) },
@@ -55,8 +55,8 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
   return `<!doctype html><html lang="zh-CN"><head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title><meta name="description" content="${description}" /><meta name="keywords" content="${HOME_KEYWORDS.join(",")}" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" /><meta name="author" content="API 中转站评测与推荐" /><meta name="theme-color" content="#faf9f6" />
-    <meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /><meta property="og:site_name" content="API 中转站评测与推荐" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${description}" /><meta property="og:url" content="${origin}/" /><meta property="og:image" content="${origin}/assets/og-image.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="API 中转站推荐与使用指南" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" /><meta name="author" content="中转站指南" /><meta name="theme-color" content="#faf9f6" />
+    <meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /><meta property="og:site_name" content="中转站指南" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${description}" /><meta property="og:url" content="${origin}/" /><meta property="og:image" content="${origin}/assets/og-image.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="API 中转站推荐与使用指南" />
     <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="${title}" /><meta name="twitter:description" content="${description}" /><meta name="twitter:image" content="${origin}/assets/og-image.png" />
     <link rel="canonical" href="${origin}/" /><link rel="alternate" hreflang="zh-CN" href="${origin}/" /><link rel="alternate" hreflang="x-default" href="${origin}/" />
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="./assets/styles.min.css" />
