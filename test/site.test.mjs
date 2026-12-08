@@ -151,7 +151,9 @@ test("sitemap, robots and minified assets are valid for GitHub Pages", async () 
   const sourceCss = await readFile(path.join(root, "assets", "styles.css"), "utf8");
   const minifiedCss = await readFile(path.join(root, "assets", "styles.min.css"), "utf8");
   assert.ok(sitemap.includes(`<loc>${origin}/</loc>`));
-  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + expectedPages + topics.length);
+  // Base pages + topic pages + per-model price pages generated from the snapshot.
+  const modelPages = (await readdir(path.join(root, "models"), { withFileTypes: true })).filter(entry => entry.isDirectory() && !entry.name.startsWith(".")).length;
+  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + expectedPages + topics.length + 1 + modelPages);
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.ok(minifiedCss.length < sourceCss.length);
   assert.ok(minifiedCss.includes("@media (max-width:680px)"));

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "sync": "node scripts/build.mjs --sync",
+    "sync": "node scripts/sync-extra-data.mjs && node scripts/build.mjs --sync",
     "test": "node --test"
   }
 }
