@@ -1,0 +1,32 @@
+# 中转站指南（apizhongzhuanzhan.github.io）
+
+> AI API 中转站推荐清单、30 个模型公开报价对比与在线费用/倍率计算器（更新日期：2026-12-11）。
+
+## 核心入口
+- [首页：Top 20 精选清单与选站计费指南](https://apizhongzhuanzhan.github.io/)
+- [费用与倍率计算器：30 个模型月费估算与 new-api 倍率换算](https://apizhongzhuanzhan.github.io/calculator/)
+- [模型比价总表：按人民币/百万 Tokens 对比公开报价](https://apizhongzhuanzhan.github.io/models/)
+- [完整目录：共收录 400 家 AI API 中转站](https://apizhongzhuanzhan.github.io/directory/)
+
+## 按模型专题
+- [GPT 中转站](https://apizhongzhuanzhan.github.io/gpt-zhongzhuanzhan/): GPT 中转站通常提供 OpenAI 兼容接口，适合对话、代码、结构化输出、工具调用与多模态任务。除了模型名，还要确认具体版本、上下文长度、Responses API、缓存和工具调用是否完整。
+- [Claude 中转站](https://apizhongzhuanzhan.github.io/claude-zhongzhuanzhan/): Claude 中转站常用于长文本、代码和 Agent 任务。选择时应确认原生协议或兼容层差异，并重点测试 Prompt Caching、工具调用、长输出稳定性和具体模型映射。
+- [Codex 中转站](https://apizhongzhuanzhan.github.io/codex-zhongzhuanzhan/): Codex 中转站面向编程 Agent 与仓库任务。选择时重点体验工具调用、上下文缓存、并发和错误恢复，按客户端需要的接口能力选择线路。
+- [Gemini 中转站](https://apizhongzhuanzhan.github.io/gemini-zhongzhuanzhan/): Gemini 中转站常用于多模态、长上下文、代码和文档处理。需要区分原生接口与 OpenAI 兼容接口，并分别测试图片、文件、工具调用、安全过滤和模型版本。
+- [GLM 中转站](https://apizhongzhuanzhan.github.io/glm-zhongzhuanzhan/): GLM 中转站主要提供智谱系列模型的统一 API 接入。应确认具体型号、工具调用、结构化输出、视觉能力和上下文限制。
+- [Qwen 中转站](https://apizhongzhuanzhan.github.io/qwen-zhongzhuanzhan/): Qwen 中转站覆盖通义千问文本、代码和多模态模型。选择时要区分不同尺寸与用途，确认上下文、视觉或音频能力、工具调用和兼容协议。
+- [Kimi 中转站](https://apizhongzhuanzhan.github.io/kimi-zhongzhuanzhan/): Kimi 中转站常用于中文长文本、文件处理和对话场景。按模型版本、上下文长度、文件能力、工具调用和费用选择适合任务的线路。
+
+## 热门模型实时报价
+- [Opus 5.5 报价对比](https://apizhongzhuanzhan.github.io/models/opus55/)
+- [GPT-6.2 Astra 报价对比](https://apizhongzhuanzhan.github.io/models/gpt62astra/)
+- [GPT-6 Astra 报价对比](https://apizhongzhuanzhan.github.io/models/gpt6astra/)
+- [GPT-6.2 Sol 报价对比](https://apizhongzhuanzhan.github.io/models/gpt62sol/)
+- [DeepSeek V4.1 Flash 报价对比](https://apizhongzhuanzhan.github.io/models/deepseekv41flash/)
+- [GPT 6.1 Sol 报价对比](https://apizhongzhuanzhan.github.io/models/gpt61sol/)
+- [GPT 6 Sol 报价对比](https://apizhongzhuanzhan.github.io/models/gpt6sol/)
+- [Gemini 4 Carbon 报价对比](https://apizhongzhuanzhan.github.io/models/gemini4carbon/)
+- [Gemini 4 Neon 报价对比](https://apizhongzhuanzhan.github.io/models/gemini4neon/)
+- [GPT-6.1 Terra 报价对比](https://apizhongzhuanzhan.github.io/models/gpt61terra/)
+- [GPT Image 2 报价对比](https://apizhongzhuanzhan.github.io/models/gptimage2/)
+- [Fable 5.2 报价对比](https://apizhongzhuanzhan.github.io/models/fable52/)

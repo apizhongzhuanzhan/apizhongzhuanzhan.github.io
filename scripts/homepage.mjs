@@ -14,7 +14,7 @@ export const HOME_FAQ = [
   ["GPT API中转站和GPT6中转站怎样接入？", "在站点模型目录找到完整模型 ID，配置 Base URL 与 API Key，再选择客户端使用的 Responses 或 Chat Completions 接口。编程场景重点体验流式输出、工具调用、上下文与缓存；多模态任务再查看图片等输入能力。"],
   ["Gemini中转站、GLM中转站怎样搭配？", "按任务选择模型。Gemini 常用于多模态与长文档，GLM 可用于中文应用和工具调用。统一接口便于在项目里切换模型，再用同一组任务比较输出质量、响应速度和实际扣费。"],
   ["低倍率和注册赠额怎样比较？", "把官方价折扣、面板模型倍率和分组倍率分开计算，再加上充值换算、输出与缓存费用。注册赠额适合体验线路，使用前查看额度单位、有效期、支持模型以及扣款顺序。按任务的最终人民币成本比较最清楚。"],
-  ["API推荐和API ranking榜单怎样搭配使用？", "先从站点清单选出需要的模型，再在禾维 AI 查看具体模型的近期实测，在 AI API Rank 比较综合排名、在线率、延迟、支付与服务政策。把模型表现和服务条件放在一起，能更快缩小选择范围。"],
+  ["API推荐和API ranking榜单怎样搭配使用？", "先从站点清单和模型比价页选出需要的模型，再用费用与倍率计算器按实际输入/输出用量和缓存命中率换算月度人民币成本，最后到完整目录核对在线率、延迟、支付与退款发票条件，能更快缩小选择范围。"],
   ["中转站怎样处理请求数据？", "中转网关接收请求、调用上游模型并返回响应。HTTPS 保护传输过程，日志保留与数据用途在站点隐私设置或服务条款中查看。团队项目可按数据处理、签约和审计要求选择服务，为每个项目配置独立密钥。"],
   ["突然出现401、404、429，怎么排查？", "401 先检查 API Key、鉴权格式及客户端变量；404 检查 Base URL、是否需要 /v1 和模型 ID；429 查看余额、速率、并发限制及上游公告。网页可访问而请求失败时，分别检查 API 连通性和客户端配置。不要把含完整 Key 的日志发到公开群。"],
 ];
@@ -39,7 +39,7 @@ function heading(index, title, text) {
   return `<div class="guide-heading"><p class="section-kicker">${index}</p><h2>${title}</h2>${text ? `<p>${text}</p>` : ""}</div>`;
 }
 
-export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
+export function renderHomepage({ allSites, built, topicsHtml, pricedModelCount = 30, analytics }) {
   const sites = allSites.slice(0, 20);
   const origin = "https://apizhongzhuanzhan.github.io";
   const title = "API中转站推荐与使用指南｜前20名、榜单与选站方法";
@@ -53,7 +53,7 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
     { "@type": "FAQPage", "@id": `${origin}/#faq`, mainEntity: HOME_FAQ.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
   ] }).replaceAll("<", "\\u003c");
   return `<!doctype html><html lang="zh-CN"><head>
-    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" /><meta http-equiv="content-language" content="zh-CN" /><meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title><meta name="description" content="${description}" /><meta name="keywords" content="${HOME_KEYWORDS.join(",")}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" /><meta name="author" content="中转站指南" /><meta name="theme-color" content="#faf9f6" />
     <meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /><meta property="og:site_name" content="中转站指南" /><meta property="og:title" content="${title}" /><meta property="og:description" content="${description}" /><meta property="og:url" content="${origin}/" /><meta property="og:image" content="${origin}/assets/og-image.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta property="og:image:alt" content="API 中转站推荐与使用指南" />
@@ -63,7 +63,7 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
     <script type="application/ld+json">${jsonLd}</script>${analytics}
   </head><body class="homepage" data-generated-at="${built.iso}">
     <a class="skip-link" href="#main">跳到主要内容</a>
-    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="中转站指南首页"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="#ranking">站点清单</a><a href="/models/">模型比价</a><a href="#price">倍率与充值</a><a href="#guide">怎么选</a><a href="#faq">常见问题</a><a href="/directory/">完整目录 ↗</a></nav></div></header>
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="中转站指南首页"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="#ranking">站点清单</a><a href="/models/">模型比价</a><a href="/calculator/">费用计算器</a><a href="#price">倍率与充值</a><a href="#faq">常见问题</a><a href="/directory/">完整目录 ↗</a></nav></div></header>
     <main id="main">
       <section class="guide-hero" aria-labelledby="home-title"><p class="eyebrow">2026 / AI API RELAY GUIDE</p><h1 id="home-title">API中转站推荐，<br /><span>选站之前把账算明白。</span></h1><p class="hero-copy">值得长期用的API中转站、模型实测榜单和计费指南，都放在这一页。对比模型、响应速度与服务政策，选好线路，轻松接入。</p><div class="hero-bottom"><p>本次更新 <time datetime="${built.iso}">${built.visible}</time><br />精选 ${sites.length} 家 · 完整目录 ${allSites.length} 家 · 每天自动更新两次</p><a class="guide-button" href="#ranking">查看站点清单 <span aria-hidden="true">↓</span></a></div></section>
       <div class="reading-layout"><aside class="reading-sidebar"><nav aria-label="本页目录"><p>本页内容</p>${toc.map(([id, label], index) => `<a href="#${id}"><span>${String(index + 1).padStart(2, "0")}</span>${label}</a>`).join("")}<a class="toc-directory" href="/directory/">浏览 ${allSites.length} 家目录 ↗</a></nav><p class="sidebar-note">按模型选站。<br />按任务比价。<br />更快完成接入。</p></aside>
@@ -76,10 +76,10 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
           <table class="pick-table"><caption class="sr-only">值得长期用的中转站推荐前20名</caption><thead><tr><th scope="col">排名</th><th scope="col">站点 / 模型</th><th scope="col">运行指标</th><th scope="col">支付与政策</th><th scope="col">资料</th></tr></thead><tbody>${sites.map(renderRow).join("")}</tbody></table>
           <p class="search-empty" data-search-empty role="status">没有匹配的站点，试试更短的关键词或清空搜索。</p>
           <div class="list-footnote"><p>数据来源：awesome-ai-api。清单按原始排名更新，— 表示该项未提供。</p><a href="/directory/">查看完整 ${allSites.length} 家目录 →</a></div>
-          <div class="list-heading" id="aggregators"><div><h3>二 · 中转站聚合榜单</h3><p>模型表现看实测，服务条件看综合榜单，两种入口一起对比。</p></div></div>
-          <div class="aggregator-grid"><article class="aggregator-card"><div class="aggregator-top"><span>模型实测与站点档案</span><span aria-hidden="true">↗</span></div><h4><a href="https://hvoyai.com/" target="_blank" rel="noopener">禾维 AI</a></h4><p>查看 Claude、GPT、Gemini、GLM 等模型的公开实测，对比在线率、延迟、价格与站点资料。适合确认某个具体模型的近期表现。</p><div class="aggregator-links"><a href="https://hvoyai.com/leaderboard/" target="_blank" rel="noopener">查看实测榜单 ↗</a><a href="https://hvoyai.com/sites/" target="_blank" rel="noopener">站点目录 ↗</a></div><small>hvoyai.com</small></article>
-          <article class="aggregator-card"><div class="aggregator-top"><span>综合排名与条件筛选</span><span aria-hidden="true">↗</span></div><h4><a href="https://aiapirank.github.io/" target="_blank" rel="noopener">AI API Rank</a></h4><p>集中比较中转站在线率、延迟、模型覆盖、用户评价、支付方式以及退款与发票信息。适合按服务条件快速筛选站点。</p><div class="aggregator-links"><a href="https://aiapirank.github.io/" target="_blank" rel="noopener">查看综合排行榜 ↗</a></div><small>aiapirank.github.io</small></article></div>
-          <p class="source-note">禾维 AI 适合查看具体模型的响应与价格，AI API Rank 适合比较综合排名和服务条件。搭配这两个入口，选模型、比价格、看服务更方便。</p>
+          <div class="list-heading" id="aggregators"><div><h3>二 · 实用比价与算账工具</h3><p>模型表现看实时报价，月度预算用计算器直接折成人民币，两种工具配合用更省心。</p></div></div>
+          <div class="aggregator-grid"><article class="aggregator-card"><div class="aggregator-top"><span>实时模型比价</span><span aria-hidden="true">→</span></div><h4><a href="/models/">${pricedModelCount} 个模型实时比价榜</a></h4><p>按模型横向对比 Claude、GPT、Gemini、DeepSeek、GLM 等公开通道的输入/输出单价、约为官方折扣与近 7 天平均延迟，快速锁定高性价比线路。</p><div class="aggregator-links"><a href="/models/">查看全部模型报价 →</a><a href="/directory/">浏览 ${allSites.length} 家完整目录 →</a></div><small>/models/</small></article>
+          <article class="aggregator-card"><div class="aggregator-top"><span>在线成本与倍率换算</span><span aria-hidden="true">→</span></div><h4><a href="/calculator/">费用与倍率计算器</a></h4><p>输入每月 Token 用量、Prompt Caching 缓存命中率，或填入 new-api 充值比例、分组与补全倍率，实时算清每个模型与单次请求的真实人民币成本。</p><div class="aggregator-links"><a href="/calculator/">立即打开费用计算器 →</a></div><small>/calculator/</small></article></div>
+          <p class="source-note">先在模型比价页筛选通道，再用费用计算器结合缓存命中率和充值比例算真实月账单，比只看“几折”更准确。</p>
         </section>
         <section class="guide-section prose" id="what">${heading("02 / 先理解机制", "中转站是什么？", "你买到的是上游模型的调用额度，以及一条转发请求的服务链路。")}
           <p>模型客户端通常允许修改请求地址，也就是 Base URL。把官方地址换成第三方网关后，请求会先到中转站，由它用自己的上游凭证调用模型，再把响应返回给你。网关还可以提供统一密钥、限流、模型路由和计费。</p>
@@ -100,7 +100,7 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
           <h3>3. 用缓存优化长任务成本</h3><p>编程工具常在后续请求里重复发送上下文。支持缓存的线路会按分组价格分别计算常规输入、缓存命中与缓存写入。查看请求明细里的缓存读写用量，更容易找到适合长会话的计费方案。</p><p>举个假设：一段输入按常规价每百万2元、缓存命中价0.2元计费。另一条线路即使常规价降到1元，若所有输入都按常规价扣，同样的缓存命中内容也会贵5倍。<strong>对长会话，把缓存费用一起算进去，比较价格更准确。</strong></p>
           <h3>4. 按量、按次与套餐，分别算</h3><ul><li><strong>按量：</strong>按输入、输出与缓存等用量扣费，适合查每次请求明细。</li><li><strong>按次：</strong>一次调用固定扣费，按任务的请求次数比较成本，同时查看重试和工具调用的计次规则。</li><li><strong>套餐：</strong>日卡、月卡或订阅常有额度、模型、并发和有效期限制。用实际能完成的任务数比较。</li></ul>
           <h3>5. 用三步核对真实费用</h3><ol><li>先看后台是否列出输入、输出、缓存读写、使用分组和扣费。</li><li>在两家用相同任务和上下文测试，保存请求用量及最终扣费；模型输出长度不同也要算进去。</li><li>首充后检查赠额和充值余额的扣款顺序、有效期，以及失败重试是否收费。</li></ol>
-          <p class="source-note">计费机制参考 <a href="https://github.com/QuantumNous/new-api" target="_blank" rel="noopener">new-api 项目 ↗</a>。用所选分组的价格和请求账单，计算自己的调用成本。</p>
+          <p class="source-note">计费机制参考 <a href="https://github.com/QuantumNous/new-api" target="_blank" rel="noopener">new-api 项目 ↗</a>。不想手动套公式，可直接打开 <a href="/calculator/">费用与倍率计算器 →</a> 填入充值金额、倍率与缓存命中率即时换算。</p>
         </section>
         <section class="guide-section prose" id="guide">${heading("05 / 选择方法", "API中转站怎么选？", "从模型、接口、预算和服务四个方面选择，接入后用真实任务体验效果。")}
           <ol class="selection-steps"><li><h3>确定模型与客户端</h3><p>写下完整模型 ID、所需协议、上下文、工具调用和并发。GPT API中转站是否支持客户端所需的接口，Claude 线路是否透传缓存，比“支持几十种模型”更值得先问。</p></li><li><h3>核对站点与条款</h3><p>查看运营主体、公告、服务条款、退款规则和近期社区反馈。把客服响应、公告更新和服务政策一起比较，长期使用更好管理。</p></li><li><h3>算实际成本</h3><p>拿你会用的模型和分组算输入、输出、缓存与充值换算。做API平台推荐比较时，用任务最终扣费和任务完成情况作为尺度。</p></li><li><h3>用真实任务体验</h3><p>把常见任务、长上下文、结构化输出、工具调用与流式输出都跑一遍。白天和晚高峰各测试，记录首字时间、完整响应、失败与重试。</p></li><li><h3>配好用量与备用线路</h3><p>按近期需求充值，给 Key 设置额度上限。保留一条测试过的备用线路，定期检查模型映射、分组和账单是否变化。</p></li></ol>
@@ -115,7 +115,7 @@ export function renderHomepage({ allSites, built, topicsHtml, analytics }) {
         <section class="guide-section" id="faq" aria-labelledby="faq-title"><div class="guide-heading"><p class="section-kicker">08 / FAQ</p><h2 id="faq-title">选站和使用时，常问的十件事。</h2><p>AI中转站推荐最终要落到你需要的模型、真实任务和账单上。</p></div><div class="home-faq">${HOME_FAQ.map(([question, answer]) => `<article class="home-faq-item"><h3>${escape(question)}</h3><p>${escape(answer)}</p></article>`).join("")}</div></section>
         <div class="guide-end"><p>选好模型，开始接入。</p><span>从推荐清单找到所需模型，配置接口与密钥，用真实任务体验效果。</span><a href="#ranking">回到站点清单 ↑</a></div>
       </div></div>
-    </main><footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="/">中转站指南</a><p>API中转站推荐、模型对比与接入指南 · 每天自动更新两次。</p><p>内容组织参考 <a href="https://relay-guide.pages.dev/" target="_blank" rel="noopener">中转站指南 ↗</a> · 目录数据来自 <a href="https://github.com/hvoyai/awesome-ai-api" target="_blank" rel="noopener">awesome-ai-api ↗</a></p></div><a href="#main">返回顶部 ↑</a></div></footer>
+    </main><footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="/">中转站指南</a><p>API中转站推荐、模型比价、费用计算器与接入指南 · 每天自动更新两次。</p></div><a href="#main">返回顶部 ↑</a></div></footer>
     <script src="./assets/site.js" defer></script>
   </body></html>`;
 }

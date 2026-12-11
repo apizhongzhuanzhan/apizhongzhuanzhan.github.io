@@ -151,9 +151,11 @@ test("sitemap, robots and minified assets are valid for GitHub Pages", async () 
   const sourceCss = await readFile(path.join(root, "assets", "styles.css"), "utf8");
   const minifiedCss = await readFile(path.join(root, "assets", "styles.min.css"), "utf8");
   assert.ok(sitemap.includes(`<loc>${origin}/</loc>`));
-  // Base pages + topic pages + per-model price pages generated from the snapshot.
+  // Base pages + topic pages + calculator + per-model price pages generated from the snapshot.
   const modelPages = (await readdir(path.join(root, "models"), { withFileTypes: true })).filter(entry => entry.isDirectory() && !entry.name.startsWith(".")).length;
-  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + expectedPages + topics.length + 1 + modelPages);
+  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + expectedPages + topics.length + 1 + 1 + modelPages);
+  assert.ok(sitemap.includes(`<loc>${origin}/calculator/</loc>`));
+  await access(path.join(root, "llms.txt"));
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.ok(minifiedCss.length < sourceCss.length);
   assert.ok(minifiedCss.includes("@media (max-width:680px)"));
@@ -187,7 +189,9 @@ test("complete guide, both aggregator entries, and every search phrase appear in
   for (const id of ["ranking", "aggregators", "what", "types", "price", "guide", "risk", "topics", "faq"]) {
     assert.ok(body.includes(`id="${id}"`), `缺少 ${id} 内容`);
   }
-  for (const url of ["https://hvoyai.com/", "https://aiapirank.github.io/"]) assert.ok(body.includes(`href="${url}"`));
+  for (const url of ["/models/", "/calculator/"]) assert.ok(body.includes(`href="${url}"`));
+  assert.ok(!body.includes("aiapirank.github.io"));
+  assert.ok(!body.includes("relay-guide.pages.dev"));
   assert.doesNotMatch(body, /<details/);
   assert.doesNotMatch(body, /fetch\(/);
   for (const [question, answer] of HOME_FAQ) {
@@ -199,9 +203,10 @@ test("complete guide, both aggregator entries, and every search phrase appear in
 });
 
 test("all local navigation links and fragment targets resolve in generated pages", async () => {
-  const files = ["index.html", "directory/index.html", ...Array.from({ length: expectedPages - 1 }, (_, i) => `page/${i + 2}/index.html`), ...topics.map((slug) => `${slug}/index.html`)];
+  const files = ["index.html", "directory/index.html", "calculator/index.html", "models/index.html", ...Array.from({ length: expectedPages - 1 }, (_, i) => `page/${i + 2}/index.html`), ...topics.map((slug) => `${slug}/index.html`)];
   const pages = new Map(await Promise.all(files.map(async (file) => [file, await readFile(path.join(root, file), "utf8")])));
   for (const [file, html] of pages) {
+    assert.ok(html.includes('<meta http-equiv="content-language" content="zh-CN"'), `${file}: 缺少 content-language`);
     for (const match of html.matchAll(/(?:href|src)="([^"<>]+)"/g)) {
       const href = match[1];
       if (/^(https?:|data:|mailto:)/.test(href)) continue;
@@ -213,5 +218,27 @@ test("all local navigation links and fragment targets resolve in generated pages
         assert.ok(pages.get(target).includes(`id="${decodeURIComponent(url.hash.slice(1))}"`), `${file}: ${href} 锚点不存在`);
       }
     }
+  }
+});
+
+test("calculator page has valid structured data, embedded snapshot, and valid inline script", async () => {
+  const html = await readFile(path.join(root, "calculator", "index.html"), "utf8");
+  const json = extractJsonLd(html);
+  assert.ok(json["@graph"].some((entry) => entry["@type"] === "WebApplication"));
+  assert.ok(json["@graph"].some((entry) => entry["@type"] === "FAQPage"));
+  const dataMatch = html.match(/<script type="application\/json" id="calc-data">([\s\S]*?)<\/script>/);
+  assert.ok(dataMatch, "计算器缺少内嵌数据");
+  const models = JSON.parse(dataMatch[1]);
+  assert.ok(Array.isArray(models) && models.length >= 10);
+  const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scriptMatches.length >= 1);
+  for (const m of scriptMatches) {
+    assert.doesNotThrow(() => new Function(m[1]), "内联脚本语法错误");
+  }
+  const modelDirs = (await readdir(path.join(root, "models"), { withFileTypes: true })).filter((e) => e.isDirectory() && !e.name.startsWith("."));
+  assert.equal(modelDirs.length, models.length, "模型页数量应与有报价模型数一致");
+  for (const dir of modelDirs) {
+    const mHtml = await readFile(path.join(root, "models", dir.name, "index.html"), "utf8");
+    assert.ok(!mHtml.includes("最低 —/1M"), `${dir.name}: 不应生成无报价空壳模型页`);
   }
 });

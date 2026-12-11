@@ -4,6 +4,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { renderHomepage } from "./homepage.mjs";
 import { loadLeaderboards, renderModelIndex, renderModelPage } from "./models.mjs";
+import { renderCalculatorPage } from "./calculator.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_PATH = path.join(ROOT, "data.json");
@@ -349,6 +350,7 @@ function renderPage({ page, totalPages, sites, allSites, built }) {
   return `<!doctype html>
 <html lang="zh-CN"><head>
   <meta charset="utf-8" />
+  <meta http-equiv="content-language" content="zh-CN" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
@@ -366,7 +368,7 @@ function renderPage({ page, totalPages, sites, allSites, built }) {
   ${BAIDU_TONGJI_SCRIPT}
 </head><body data-generated-at="${built.iso}">
   <a class="skip-link" href="#main">跳到主要内容</a>
-  <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="中转站指南首页"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="/#ranking">精选清单</a><a href="/#topics">模型指南</a><a href="/#guide">怎么选</a><a href="/#faq">常见问题</a></nav></div></header>
+  <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="中转站指南首页"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="/#ranking">精选清单</a><a href="/models/">模型比价</a><a href="/calculator/">费用计算器</a><a href="/#topics">模型指南</a><a href="/#faq">常见问题</a></nav></div></header>
   <main id="main">
     <nav class="breadcrumbs" aria-label="面包屑"><a href="/">中转站指南</a><span aria-hidden="true">/</span><span aria-current="page">完整目录第 ${page} 页</span></nav>
     <section class="hero"><p class="eyebrow">AI API DIRECTORY / ${allSites.length} SITES</p><h1>API中转站完整目录<br /><span>第 ${page} 页</span></h1><p class="hero-copy">按原始排名展示API中转站。在线率、响应速度、模型覆盖和服务政策集中对比，方便选择日常使用与项目接入的服务。</p><ul class="hero-meta"><li>本次更新 <time datetime="${built.iso}">${built.visible}</time></li><li>共 ${allSites.length} 家 · 本页 ${sites.length} 家</li><li><a href="/#guide">阅读完整选站指南 →</a></li></ul></section>
@@ -403,7 +405,7 @@ function renderTopicPage({ topic, matches, allSites, built }) {
     { "@type": "ItemList", "@id": `${canonical}#ranking`, name: `${topic.label}推荐列表`, numberOfItems: matches.length, itemListElement: shown.map((site, index) => ({ "@type": "ListItem", position: index + 1, item: { "@type": "Service", name: site.name, url: site.url, description: objectiveSummary(site) } })) },
     { "@type": "FAQPage", mainEntity: faq.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },
   ] }).replaceAll("<", "\\u003c");
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}" /><meta name="keywords" content="${escapeHtml(topic.label)},${escapeHtml(topic.short)},中转站指南,API 中转站排名" /><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" /><meta name="theme-color" content="#ffffff" /><meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /><meta property="og:site_name" content="中转站指南" /><meta property="og:title" content="${escapeHtml(title)}" /><meta property="og:description" content="${escapeHtml(description)}" /><meta property="og:url" content="${canonical}" /><meta property="og:image" content="${ORIGIN}/assets/og-image.svg" /><meta name="twitter:card" content="summary_large_image" /><link rel="canonical" href="${canonical}" /><link rel="alternate" hreflang="zh-CN" href="${canonical}" /><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="../assets/styles.min.css" /><script type="application/ld+json">${jsonLd}</script>${BAIDU_TONGJI_SCRIPT}</head><body data-generated-at="${built.iso}"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner"><a class="brand" href="../"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="../#ranking">排行榜</a><a href="../models/">模型比价</a><a href="../#topics">模型专题</a><a href="../#guide">怎么选</a><a href="#faq">常见问题</a></nav></div></header><main id="main"><nav class="breadcrumbs" aria-label="面包屑"><a href="../">中转站指南</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(topic.label)}</span></nav><section class="hero topic-hero"><p class="eyebrow">MODEL DIRECTORY · ${escapeHtml(topic.short)}</p><h1>${escapeHtml(topic.label)}<br /><span>推荐与对比</span></h1><p class="hero-copy topic-intro">${escapeHtml(topic.intro)}</p><ul class="hero-meta"><li>${matches.length} 家相关站点</li><li>展示前 ${shown.length} 家</li><li>更新 <time datetime="${built.iso}">${built.visible}</time></li></ul></section><dl class="topic-highlight"><div><dt>相关站点</dt><dd>${matches.length} 家</dd></div><div><dt>在线率中位数</dt><dd>${topicStats.uptime.value === null ? "暂无" : formatUptime(topicStats.uptime.value)}</dd></div><div><dt>延迟中位数</dt><dd>${topicStats.latency.value === null ? "暂无" : formatLatency(topicStats.latency.value)}</dd></div><div><dt>模型数量中位数</dt><dd>${topicStats.models.value === null ? "暂无" : `${number.format(topicStats.models.value)} 个`}</dd></div></dl><section aria-labelledby="topic-ranking-title"><div class="ranking-toolbar"><div><p class="section-kicker">MODEL RANKING</p><h2 id="topic-ranking-title">${escapeHtml(topic.label)}推荐站点</h2><p>按综合排名展示相关站点，集中比较模型、响应速度与服务政策。</p></div><div class="search-box"><label for="station-search">筛选当前专题（显示 <span data-visible-count>${shown.length}</span> 家）</label><input id="station-search" type="search" placeholder="输入站点名或模型" data-station-search /></div></div><p class="ranking-note">按完整模型名和接口选择线路，编程场景重点看缓存与工具调用，文档和多模态场景重点看上下文与输入能力。</p><div class="station-list">${shown.map(renderStation).join("")}</div><div class="search-empty" data-search-empty>当前专题没有匹配结果。</div></section><section class="content-section editorial"><h2>选择 ${escapeHtml(topic.label)} 的接入要点</h2><div class="editorial-body"><h3>核对协议和模型映射</h3><p>${escapeHtml(topic.intro)} 根据客户端使用的协议查看流式响应、工具调用、缓存与模型 ID，接入配置更清楚。</p><h3>用真实任务体验</h3><p>使用真实文档、代码仓库或多轮 Agent 任务，记录首字时间、完整耗时、任务完成情况和单次扣费。按自己的常用时段体验，找到速度与成本合适的分组。</p><h3>管理项目配置与备用线路</h3><p>把接口地址、模型映射和密钥集中管理，给项目配置用量限额和备用线路。团队项目按数据处理、并发与服务要求选择分组，后续维护更方便。</p></div></section><section class="content-section" id="faq"><div class="section-heading"><div><p class="section-kicker">FAQ</p><h2>${escapeHtml(topic.label)}常见问题</h2></div><p>从模型选择、价格比较到项目接入，下面是常用的操作方法。</p></div><div class="faq-list">${faq.map(([question, answer]) => `<details class="faq-item"><summary>${escapeHtml(question)}</summary><div class="faq-answer"><p>${escapeHtml(answer)}</p></div></details>`).join("")}</div></section>${renderTopics(allSites)}</main><footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="../"><span class="brand-mark">API</span><span>中转站指南</span></a><p>API中转站推荐、模型对比与接入指南，每天自动更新两次。</p></div><a href="#main">返回顶部 ↑</a></div></footer><script src="../assets/site.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8" /><meta http-equiv="content-language" content="zh-CN" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}" /><meta name="keywords" content="${escapeHtml(topic.label)},${escapeHtml(topic.short)},中转站指南,API 中转站排名" /><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" /><meta name="theme-color" content="#ffffff" /><meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" /><meta property="og:site_name" content="中转站指南" /><meta property="og:title" content="${escapeHtml(title)}" /><meta property="og:description" content="${escapeHtml(description)}" /><meta property="og:url" content="${canonical}" /><meta property="og:image" content="${ORIGIN}/assets/og-image.png" /><meta name="twitter:card" content="summary_large_image" /><link rel="canonical" href="${canonical}" /><link rel="alternate" hreflang="zh-CN" href="${canonical}" /><link rel="alternate" hreflang="x-default" href="${canonical}" /><link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="../assets/styles.min.css" /><script type="application/ld+json">${jsonLd}</script>${BAIDU_TONGJI_SCRIPT}</head><body data-generated-at="${built.iso}"><a class="skip-link" href="#main">跳到主要内容</a><header class="site-header"><div class="header-inner"><a class="brand" href="../"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="../#ranking">排行榜</a><a href="../models/">模型比价</a><a href="../calculator/">费用计算器</a><a href="../#topics">模型专题</a><a href="#faq">常见问题</a></nav></div></header><main id="main"><nav class="breadcrumbs" aria-label="面包屑"><a href="../">中转站指南</a><span aria-hidden="true">/</span><span aria-current="page">${escapeHtml(topic.label)}</span></nav><section class="hero topic-hero"><p class="eyebrow">MODEL DIRECTORY · ${escapeHtml(topic.short)}</p><h1>${escapeHtml(topic.label)}<br /><span>推荐与对比</span></h1><p class="hero-copy topic-intro">${escapeHtml(topic.intro)}</p><ul class="hero-meta"><li>${matches.length} 家相关站点</li><li>展示前 ${shown.length} 家</li><li>更新 <time datetime="${built.iso}">${built.visible}</time></li></ul></section><dl class="topic-highlight"><div><dt>相关站点</dt><dd>${matches.length} 家</dd></div><div><dt>在线率中位数</dt><dd>${topicStats.uptime.value === null ? "暂无" : formatUptime(topicStats.uptime.value)}</dd></div><div><dt>延迟中位数</dt><dd>${topicStats.latency.value === null ? "暂无" : formatLatency(topicStats.latency.value)}</dd></div><div><dt>模型数量中位数</dt><dd>${topicStats.models.value === null ? "暂无" : `${number.format(topicStats.models.value)} 个`}</dd></div></dl><section aria-labelledby="topic-ranking-title"><div class="ranking-toolbar"><div><p class="section-kicker">MODEL RANKING</p><h2 id="topic-ranking-title">${escapeHtml(topic.label)}推荐站点</h2><p>按综合排名展示相关站点，集中比较模型、响应速度与服务政策。</p></div><div class="search-box"><label for="station-search">筛选当前专题（显示 <span data-visible-count>${shown.length}</span> 家）</label><input id="station-search" type="search" placeholder="输入站点名或模型" data-station-search /></div></div><p class="ranking-note">按完整模型名和接口选择线路，编程场景重点看缓存与工具调用，文档和多模态场景重点看上下文与输入能力。</p><div class="station-list">${shown.map(renderStation).join("")}</div><div class="search-empty" data-search-empty>当前专题没有匹配结果。</div></section><section class="content-section editorial"><h2>选择 ${escapeHtml(topic.label)} 的接入要点</h2><div class="editorial-body"><h3>核对协议和模型映射</h3><p>${escapeHtml(topic.intro)} 根据客户端使用的协议查看流式响应、工具调用、缓存与模型 ID，接入配置更清楚。</p><h3>用真实任务体验</h3><p>使用真实文档、代码仓库或多轮 Agent 任务，记录首字时间、完整耗时、任务完成情况和单次扣费。按自己的常用时段体验，找到速度与成本合适的分组。</p><h3>管理项目配置与备用线路</h3><p>把接口地址、模型映射和密钥集中管理，给项目配置用量限额和备用线路。团队项目按数据处理、并发与服务要求选择分组，后续维护更方便。</p></div></section><section class="content-section" id="faq"><div class="section-heading"><div><p class="section-kicker">FAQ</p><h2>${escapeHtml(topic.label)}常见问题</h2></div><p>从模型选择、价格比较到项目接入，下面是常用的操作方法。</p></div><div class="faq-list">${faq.map(([question, answer]) => `<details class="faq-item"><summary>${escapeHtml(question)}</summary><div class="faq-answer"><p>${escapeHtml(answer)}</p></div></details>`).join("")}</div></section>${renderTopics(allSites)}</main><footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="../"><span class="brand-mark">API</span><span>中转站指南</span></a><p>API中转站推荐、模型对比与接入指南，每天自动更新两次。</p></div><a href="#main">返回顶部 ↑</a></div></footer><script src="../assets/site.js" defer></script></body></html>`;
 }
 
 function minifyHtml(html) {
@@ -433,6 +435,37 @@ async function cleanOldPages(totalPages) {
   await Promise.all(entries.filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name) && Number(entry.name) > totalPages).map((entry) => rm(path.join(PAGE_ROOT, entry.name), { recursive: true, force: true })));
 }
 
+function renderLlmsTxt({ sites, built, modelSlugs, models }) {
+  const topModels = modelSlugs.slice(0, 12).map((slug) => `- [${models[slug]?.name || slug} 报价对比](${ORIGIN}/models/${slug}/)`).join("\n");
+  return `# 中转站指南（apizhongzhuanzhan.github.io）
+
+> AI API 中转站推荐清单、${modelSlugs.length} 个模型公开报价对比与在线费用/倍率计算器（更新日期：${built.day}）。
+
+## 核心入口
+- [首页：Top 20 精选清单与选站计费指南](${ORIGIN}/)
+- [费用与倍率计算器：${modelSlugs.length} 个模型月费估算与 new-api 倍率换算](${ORIGIN}/calculator/)
+- [模型比价总表：按人民币/百万 Tokens 对比公开报价](${ORIGIN}/models/)
+- [完整目录：共收录 ${sites.length} 家 AI API 中转站](${ORIGIN}/directory/)
+
+## 按模型专题
+${TOPICS.map((topic) => `- [${topic.label}](${ORIGIN}/${topic.slug}/): ${topic.intro}`).join("\n")}
+
+## 热门模型实时报价
+${topModels}
+`;
+}
+
+async function cleanOldModels(validSlugs) {
+  const modelsRoot = path.join(ROOT, "models");
+  let entries = [];
+  try { entries = await readdir(modelsRoot, { withFileTypes: true }); } catch (error) { if (error?.code !== "ENOENT") throw error; }
+  await Promise.all(
+    entries
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && !validSlugs.has(entry.name))
+      .map((entry) => rm(path.join(modelsRoot, entry.name), { recursive: true, force: true })),
+  );
+}
+
 async function build() {
   if (SHOULD_SYNC) await syncData();
   const payload = JSON.parse(await readFile(DATA_PATH, "utf8"));
@@ -440,9 +473,17 @@ async function build() {
   const built = buildTime();
   const sites = prepareSites(payload.sites);
   const totalPages = Math.ceil(sites.length / PAGE_SIZE);
+  const leaderboards = await loadLeaderboards();
+  const pricedModels = Object.fromEntries(
+    Object.entries(leaderboards.models || {}).filter(([, model]) =>
+      (model.offers || []).some((offer) => Number.isFinite(offer.price?.input) && Number.isFinite(offer.price?.output)),
+    ),
+  );
+  const modelSlugs = Object.keys(pricedModels);
   await cleanOldPages(totalPages);
+  await cleanOldModels(new Set(modelSlugs));
   await atomicWrite(MINIFIED_STYLES_PATH, minifyCss(await readFile(STYLES_PATH, "utf8")));
-  await atomicWrite(path.join(ROOT, "index.html"), minifyHtml(renderHomepage({ allSites: sites, built, topicsHtml: renderTopics(sites), analytics: BAIDU_TONGJI_SCRIPT })));
+  await atomicWrite(path.join(ROOT, "index.html"), minifyHtml(renderHomepage({ allSites: sites, built, topicsHtml: renderTopics(sites), pricedModelCount: modelSlugs.length, analytics: BAIDU_TONGJI_SCRIPT })));
   for (let page = 1; page <= totalPages; page += 1) {
     const pageSites = sites.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     const target = page === 1 ? path.join(ROOT, "directory", "index.html") : path.join(PAGE_ROOT, String(page), "index.html");
@@ -452,20 +493,23 @@ async function build() {
     const matches = sites.filter((site) => topicMatches(site, topic));
     await atomicWrite(path.join(ROOT, topic.slug, "index.html"), minifyHtml(renderTopicPage({ topic, matches, allSites: sites, built })));
   }
-  // Per-model price pages built from the daily measurement snapshot.
-  const leaderboards = await loadLeaderboards();
-  const modelSlugs = Object.keys(leaderboards.models || {});
-  const modelUrls = [];
+  // Per-model price pages & interactive cost calculator built from priced models only.
+  const extraUrls = [`${ORIGIN}/calculator/`];
+  await atomicWrite(
+    path.join(ROOT, "calculator", "index.html"),
+    minifyHtml(renderCalculatorPage({ models: pricedModels, generatedAt: leaderboards.generatedAt, bySiteModel: leaderboards.bySiteModel, built, analytics: BAIDU_TONGJI_SCRIPT })),
+  );
   if (modelSlugs.length) {
-    await atomicWrite(path.join(ROOT, "models", "index.html"), minifyHtml(renderModelIndex({ models: leaderboards.models, generatedAt: leaderboards.generatedAt, bySiteModel: leaderboards.bySiteModel, analytics: BAIDU_TONGJI_SCRIPT })));
-    modelUrls.push(`${ORIGIN}/models/`);
+    await atomicWrite(path.join(ROOT, "models", "index.html"), minifyHtml(renderModelIndex({ models: pricedModels, generatedAt: leaderboards.generatedAt, bySiteModel: leaderboards.bySiteModel, analytics: BAIDU_TONGJI_SCRIPT })));
+    extraUrls.push(`${ORIGIN}/models/`);
     for (const slug of modelSlugs) {
-      await atomicWrite(path.join(ROOT, "models", slug, "index.html"), minifyHtml(renderModelPage({ slug, model: leaderboards.models[slug], generatedAt: leaderboards.generatedAt, bySiteModel: leaderboards.bySiteModel, analytics: BAIDU_TONGJI_SCRIPT })));
-      modelUrls.push(`${ORIGIN}/models/${slug}/`);
+      await atomicWrite(path.join(ROOT, "models", slug, "index.html"), minifyHtml(renderModelPage({ slug, model: pricedModels[slug], generatedAt: leaderboards.generatedAt, bySiteModel: leaderboards.bySiteModel, analytics: BAIDU_TONGJI_SCRIPT })));
+      extraUrls.push(`${ORIGIN}/models/${slug}/`);
     }
   }
-  await atomicWrite(path.join(ROOT, "sitemap.xml"), renderSitemap(totalPages, built, modelUrls));
-  process.stdout.write(`已生成完整指南首页、${totalPages} 个静态分页、${TOPICS.length} 个模型专题，共 ${sites.length} 家；页面时间 ${built.visible}\n`);
+  await atomicWrite(path.join(ROOT, "llms.txt"), renderLlmsTxt({ sites, built, modelSlugs, models: pricedModels }));
+  await atomicWrite(path.join(ROOT, "sitemap.xml"), renderSitemap(totalPages, built, extraUrls));
+  process.stdout.write(`已生成完整指南首页、费用计算器、${totalPages} 个静态分页、${TOPICS.length} 个模型专题、${modelSlugs.length} 个模型报价页，共 ${sites.length} 家；页面时间 ${built.visible}\n`);
 }
 
 await build();

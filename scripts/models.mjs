@@ -88,26 +88,34 @@ function modelSummary(model, bySiteModel, modelSlug) {
   return { offers, siteCount: sites.size, cheapest, fastest };
 }
 
-const HEADER = `<header class="site-header"><div class="header-inner"><a class="brand" href="/"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="/#ranking">站点清单</a><a href="/models/">模型比价</a><a href="/#price">倍率与充值</a><a href="/directory/">完整目录 ↗</a></nav></div></header>`;
+const HEADER = `<header class="site-header"><div class="header-inner"><a class="brand" href="/"><span class="brand-mark">API</span><span>中转站指南</span></a><nav class="site-nav" aria-label="主要导航"><a href="/#ranking">站点清单</a><a href="/models/">模型比价</a><a href="/calculator/">费用计算器</a><a href="/#price">倍率与充值</a><a href="/directory/">完整目录 ↗</a></nav></div></header>`;
 
 const FOOTER = `<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="/"><span class="brand-mark">API</span><span>中转站指南</span></a><p>公开报价与测试记录，按模型整理；下单前请以站点账单页为准。</p></div><a href="#main">返回顶部 ↑</a></div></footer>`;
 
-function shell({ title, description, canonical, h1, lead, body, faq, generatedAt, analytics }) {
+function shell({ title, description, canonical, h1, lead, body, faq, generatedAt, analytics, extraGraph = [] }) {
+  const isIndex = canonical.endsWith("/models/");
+  const breadcrumbItems = isIndex
+    ? [
+        { "@type": "ListItem", position: 1, name: "中转站指南", item: "https://apizhongzhuanzhan.github.io/" },
+        { "@type": "ListItem", position: 2, name: "模型比价", item: canonical },
+      ]
+    : [
+        { "@type": "ListItem", position: 1, name: "中转站指南", item: "https://apizhongzhuanzhan.github.io/" },
+        { "@type": "ListItem", position: 2, name: "模型比价", item: "https://apizhongzhuanzhan.github.io/models/" },
+        { "@type": "ListItem", position: 3, name: h1, item: canonical },
+      ];
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "CollectionPage", "@id": `${canonical}#webpage`, url: canonical, name: title, description, inLanguage: "zh-CN", dateModified: generatedAt.slice(0, 10) },
-      { "@type": "BreadcrumbList", "@id": `${canonical}#breadcrumb`, itemListElement: [
-        { "@type": "ListItem", position: 1, name: "中转站指南", item: "https://apizhongzhuanzhan.github.io/" },
-        { "@type": "ListItem", position: 2, name: "模型比价", item: "https://apizhongzhuanzhan.github.io/models/" },
-        { "@type": "ListItem", position: 3, name: h1, item: canonical },
-      ] },
+      { "@type": "BreadcrumbList", "@id": `${canonical}#breadcrumb`, itemListElement: breadcrumbItems },
+      ...extraGraph,
       ...(faq.length ? [{ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] : []),
     ],
   }).replaceAll("<", "\\u003c");
   return `<!doctype html>
 <html lang="zh-CN"><head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8" /><meta http-equiv="content-language" content="zh-CN" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escape(title)}</title><meta name="description" content="${escape(description)}" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta property="og:type" content="website" /><meta property="og:locale" content="zh_CN" />
@@ -115,14 +123,14 @@ function shell({ title, description, canonical, h1, lead, body, faq, generatedAt
   <meta property="og:title" content="${escape(title)}" /><meta property="og:description" content="${escape(description)}" />
   <meta property="og:url" content="${canonical}" /><meta property="og:image" content="https://apizhongzhuanzhan.github.io/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="canonical" href="${canonical}" /><link rel="alternate" hreflang="zh-CN" href="${canonical}" />
+  <link rel="canonical" href="${canonical}" /><link rel="alternate" hreflang="zh-CN" href="${canonical}" /><link rel="alternate" hreflang="x-default" href="${canonical}" />
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="/assets/styles.min.css" />
   <script type="application/ld+json">${jsonLd}</script>${analytics}
 </head><body>
   <a class="skip-link" href="#main">跳到主要内容</a>
   ${HEADER}
   <main id="main">
-    <nav class="breadcrumbs" aria-label="面包屑"><a href="/">中转站指南</a><span aria-hidden="true">/</span><a href="/models/">模型比价</a><span aria-hidden="true">/</span><span aria-current="page">${escape(h1)}</span></nav>
+    <nav class="breadcrumbs" aria-label="面包屑"><a href="/">中转站指南</a><span aria-hidden="true">/</span>${isIndex ? `<span aria-current="page">${escape(h1)}</span>` : `<a href="/models/">模型比价</a><span aria-hidden="true">/</span><span aria-current="page">${escape(h1)}</span>`}</nav>
     <section class="hero"><p class="eyebrow">MODEL PRICE INDEX · ${escape(generatedAt.slice(0, 10))}</p><h1>${escape(h1)}</h1><p class="hero-copy">${escape(lead)}</p></section>
     ${body}
     ${faq.length ? `<section class="content-section" id="faq"><div class="section-heading"><div><p class="section-kicker">FAQ</p><h2>常见问题</h2></div></div><div class="faq-list">${faq.map(([q, a]) => `<details class="faq-item"><summary>${escape(q)}</summary><div class="faq-answer"><p>${escape(a)}</p></div></details>`).join("")}</div></section>` : ""}
@@ -147,12 +155,13 @@ export function renderModelIndex({ models, generatedAt, bySiteModel, analytics }
   </tr>`).join("");
   const body = `<section class="content-section" id="models">
     <div class="section-heading"><div><p class="section-kicker">PRICE INDEX</p><h2>按模型查报价</h2></div><p>价格按人民币每 100 万 tokens 计。表格里的最低价只代表公开采集到的最低通道，不等于同等服务；点进模型页看完整通道、延迟和测试记录。</p></div>
-    <div class="table-scroll"><table><caption>${list.length} 个模型的公开最低报价</caption>
+    <div class="table-scroll"><table><caption>${list.length} 个模型的公开最低报价（更新于 ${escape(generatedAt.slice(0, 10))}）</caption>
       <thead><tr><th>模型</th><th>厂商</th><th>覆盖站点</th><th>最低输入</th><th>最低输出</th><th>最低折扣</th><th>最快通道</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
+    <div class="model-cta"><span>想按自己的输入/输出用量和缓存命中率估算月度花费？</span><a href="/calculator/">打开费用与倍率计算器 →</a></div>
   </section>`;
   return shell({
-    title: `AI 模型中转站报价对比：${list.length} 个模型最低价（${generatedAt.slice(0, 10)}）`,
+    title: `AI 模型中转站报价对比：${list.length} 个模型最低价（2026）`,
     description: `按模型整理中转站报价：${list.length} 个模型的最低输入/输出价、覆盖站点数、最低折扣与最快通道，价格单位为人民币每 100 万 tokens，可直接对比同一模型在不同站点的成本。`,
     canonical, h1: "模型比价", lead: "同一个模型在不同中转站的价格能差十倍。这里按模型汇总公开采集到的报价，先看最低价，再点进去核对通道、延迟与测试记录。",
     body, faq: [], generatedAt, analytics,
@@ -163,6 +172,9 @@ export function renderModelPage({ slug, model, generatedAt, bySiteModel, analyti
   const canonical = `https://apizhongzhuanzhan.github.io/models/${slug}/`;
   const summary = modelSummary(model, bySiteModel, slug);
   const { offers } = summary;
+  const pricedInputs = offers.map((offer) => offer.price?.input).filter(Number.isFinite);
+  const lowPrice = pricedInputs.length ? Math.min(...pricedInputs) : null;
+  const highPrice = pricedInputs.length ? Math.max(...pricedInputs) : null;
   const rows = offers.map((offer) => `<tr>
     <td><strong>${escape(offer.siteName)}</strong></td>
     <td>${escape(offer.channel || "—")}</td>
@@ -174,6 +186,21 @@ export function renderModelPage({ slug, model, generatedAt, bySiteModel, analyti
   </tr>`).join("");
   const name = model.name || slug;
   const cheapest = summary.cheapest;
+  const extraGraph = lowPrice !== null ? [{
+    "@type": "Product",
+    "@id": `${canonical}#product`,
+    name: `${name} API 中转站报价`,
+    description: `${name} 在 ${summary.siteCount} 家中转站的公开输入/输出报价（人民币 / 100 万 tokens）。`,
+    brand: { "@type": "Brand", name: model.provider || "AI API" },
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "CNY",
+      lowPrice: Number(lowPrice.toFixed(2)),
+      highPrice: Number(highPrice.toFixed(2)),
+      offerCount: pricedInputs.length,
+      url: canonical,
+    },
+  }] : [];
   const faq = [
     [`${name} 中转站哪家最便宜？`, cheapest
       ? `公开采集到的 ${offers.length} 条通道里，输入价最低的是 ${cheapest.siteName} 的「${cheapest.channel || "默认通道"}」，${money(cheapest.price?.input)}/1M tokens，约为官方价的 ${ratio(cheapest?.ratio)}。价格是快照值，下单前请到站点账单页复核。`
@@ -192,13 +219,14 @@ export function renderModelPage({ slug, model, generatedAt, bySiteModel, analyti
     <div class="table-scroll"><table><caption>${escape(name)} 各站点报价（${escape(model.officialContextWindow || "上下文未标注")}）</caption>
       <thead><tr><th>站点</th><th>分组 / 通道</th><th>输入 ¥/1M</th><th>输出 ¥/1M</th><th>约为官方</th><th>7 天平均延迟</th><th>最近测试</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
+    <div class="model-cta"><span>按你的每月输入/输出 Token 和缓存命中率，即时估算 ${escape(name)} 真实月费：</span><a href="/calculator/?model=${escape(slug)}">打开 ${escape(name)} 费用计算器 →</a></div>
     <p class="ranking-note">报价会随上游调整，采集时间 ${escape(generatedAt.slice(0, 10))}。同一站点的不同分组可能是完全不同的上游，选之前先确认分组含义。</p>
   </section>`;
   return shell({
-    title: `${name} 中转站价格对比：${offers.length} 条通道最低 ${money(cheapest?.price?.input)}/1M`,
+    title: `${name} 中转站价格：${offers.length} 通道最低 ${money(cheapest?.price?.input)}/1M`,
     description: `${name} 在中转站的实际报价：公开采集 ${offers.length} 条通道，覆盖 ${summary.siteCount} 家站点，最低输入价 ${money(cheapest?.price?.input)}/1M tokens（约为官方 ${ratio(cheapest?.ratio)}），并给出各通道近 7 天延迟，便于比较同一模型的真实成本。`,
-    canonical, h1: `${name} 哪个中转站最便宜`, lead: `同一个模型，不同站点的报价能差好几倍。下表按输入价排序，把 ${name} 的公开通道、折扣和延迟放在一起。`,
-    body, faq, generatedAt, analytics,
+    canonical, h1: `${name} 中转站报价`, lead: `同一个模型，不同站点的报价能差好几倍。下表按输入价排序，把 ${name} 的公开通道、折扣和延迟放在一起。`,
+    body, faq, generatedAt, analytics, extraGraph,
   });
 }
 
