@@ -1,10 +1,10 @@
 # 中转站指南（apizhongzhuanzhan.github.io）
 
-> AI API 中转站推荐清单、30 个模型公开报价对比与在线费用/倍率计算器（更新日期：2026-12-11）。
+> AI API 中转站推荐清单、31 个模型公开报价对比与在线费用/倍率计算器（更新日期：2026-12-12）。
 
 ## 核心入口
 - [首页：Top 20 精选清单与选站计费指南](https://apizhongzhuanzhan.github.io/)
-- [费用与倍率计算器：30 个模型月费估算与 new-api 倍率换算](https://apizhongzhuanzhan.github.io/calculator/)
+- [费用与倍率计算器：31 个模型月费估算与 new-api 倍率换算](https://apizhongzhuanzhan.github.io/calculator/)
 - [模型比价总表：按人民币/百万 Tokens 对比公开报价](https://apizhongzhuanzhan.github.io/models/)
 - [完整目录：共收录 400 家 AI API 中转站](https://apizhongzhuanzhan.github.io/directory/)
 
