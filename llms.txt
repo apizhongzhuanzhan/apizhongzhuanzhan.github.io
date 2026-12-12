@@ -1,6 +1,6 @@
 # 中转站指南（apizhongzhuanzhan.github.io）
 
-> AI API 中转站推荐清单、31 个模型公开报价对比与在线费用/倍率计算器（更新日期：2026-12-12）。
+> AI API 中转站推荐清单、31 个模型公开报价对比与在线费用/倍率计算器（更新日期：2026-12-13）。
 
 ## 核心入口
 - [首页：Top 20 精选清单与选站计费指南](https://apizhongzhuanzhan.github.io/)
