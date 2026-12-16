@@ -1,0 +1,23 @@
+name: Daily IndexNow submission
+
+on:
+  schedule:
+    - cron: "47 3 * * *" # 11:47 in Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Use the deployed sitemap, not the repository preview
+        run: curl --fail --silent --show-error --max-time 30 --retry 3 https://apizhongzhuanzhan.github.io/sitemap.xml -o sitemap.xml
+      - name: Submit homepage and model topics
+        run: node scripts/submit-indexnow.mjs
