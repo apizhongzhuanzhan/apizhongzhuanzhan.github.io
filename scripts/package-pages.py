@@ -30,7 +30,7 @@ for name in tracked:
     if name != 'package.json' and re.search(r'\.(json|jsonl|bundle)(\.|$)', name, re.I):
         raise SystemExit(f'Unexpected snapshot in Git: {name}')
 
-# A page not in the current sitemap could be an obsolete, checked-in preview.
+# Only publish current sitemap routes and pagination linked by the current directory.
 routes = set()
 for loc in ET.parse(ROOT / 'sitemap.xml').findall('{*}url/{*}loc'):
     url = loc.text or ''
@@ -38,14 +38,24 @@ for loc in ET.parse(ROOT / 'sitemap.xml').findall('{*}url/{*}loc'):
     if not url.startswith(ORIGIN) or not re.fullmatch(r'(?:[a-zA-Z0-9_-]+/)*', path):
         raise SystemExit('Unexpected sitemap URL')
     routes.add(path + 'index.html')
-if 'index.html' not in routes:
-    raise SystemExit('Missing homepage')
+if 'index.html' not in routes or 'directory/index.html' not in routes:
+    raise SystemExit('Missing homepage or directory')
 
-OUTPUT.mkdir()  # Never mix artifacts from different builds.
-for name in sorted(PUBLIC | routes):
+
+def public_file(name):
     source = ROOT / name
     if source.resolve() != source or not source.is_file():
         raise SystemExit(f'Invalid public file: {name}')
+    return source
+
+
+directory = public_file('directory/index.html').read_text(encoding='utf-8')
+for page in re.findall(r'href="/page/([2-9]|[1-9][0-9]+)/"', directory):
+    routes.add(f'page/{page}/index.html')
+
+OUTPUT.mkdir()  # Never mix artifacts from different builds.
+for name in sorted(PUBLIC | routes):
+    source = public_file(name)
     if re.search(rb'EXPORT_DATA_API_KEY|/api/exports/|"(?:requestedModelId|latencyHistory|lastTestResult|measurementWindow|establishedDate|paymentMethods)"\s*:', source.read_bytes()):
         raise SystemExit(f'Private export markers found: {name}')
     target = OUTPUT / name

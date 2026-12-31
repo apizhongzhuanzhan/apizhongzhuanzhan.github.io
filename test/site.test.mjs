@@ -95,7 +95,9 @@ test("each pagination page has unique canonical metadata and relationships", asy
   const titles = new Set();
   const descriptions = new Set();
   const canonicals = new Set();
+  const directory = await pageHtml(1);
   for (let page = 1; page <= expectedPages; page += 1) {
+    if (page > 1) assert.ok(directory.includes(`href="/page/${page}/"`), `Missing directory link for packaged page ${page}`);
     const html = await pageHtml(page);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
@@ -150,11 +152,10 @@ test("sitemap, robots and minified assets are valid for GitHub Pages", async () 
   const robots = await readFile(path.join(root, "robots.txt"), "utf8");
   const sourceCss = await readFile(path.join(root, "assets", "styles.css"), "utf8");
   const minifiedCss = await readFile(path.join(root, "assets", "styles.min.css"), "utf8");
-  assert.ok(sitemap.includes(`<loc>${origin}/</loc>`));
-  // Base pages + topic pages + calculator + per-model price pages generated from the snapshot.
-  const modelPages = (await readdir(path.join(root, "models"), { withFileTypes: true })).filter(entry => entry.isDirectory() && !entry.name.startsWith(".")).length;
-  assert.equal((sitemap.match(/<url>/g) || []).length, 1 + expectedPages + topics.length + 1 + 1 + modelPages);
-  assert.ok(sitemap.includes(`<loc>${origin}/calculator/</loc>`));
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  const models = (await readdir(path.join(root, "models"), { withFileTypes: true })).filter(entry => entry.isDirectory() && !entry.name.startsWith("."));
+  const paths = ["/", "/directory/", ...topics.map(slug => `/${slug}/`), "/calculator/", "/models/", ...models.map(entry => `/models/${entry.name}/`)];
+  assert.deepEqual(locs.sort(), paths.map(url => `${origin}${url}`).sort());
   await access(path.join(root, "llms.txt"));
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.ok(minifiedCss.length < sourceCss.length);

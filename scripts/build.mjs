@@ -447,9 +447,10 @@ function minifyCss(css) {
   return `${minified}\n`;
 }
 
-function renderSitemap(totalPages, built, extraUrls = []) {
-  const urls = [`${ORIGIN}/`, ...Array.from({ length: totalPages }, (_, index) => `${ORIGIN}${pagePath(index + 1)}`), ...TOPICS.map((topic) => `${ORIGIN}/${topic.slug}/`), ...extraUrls];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url, index) => `  <url><loc>${url}</loc><lastmod>${built.day}</lastmod><changefreq>daily</changefreq><priority>${index === 0 ? "1.0" : index < totalPages ? "0.8" : "0.9"}</priority></url>`).join("\n")}\n</urlset>\n`;
+function renderSitemap(built, extraUrls = []) {
+  const directory = `${ORIGIN}${pagePath(1)}`;
+  const urls = [`${ORIGIN}/`, directory, ...TOPICS.map((topic) => `${ORIGIN}/${topic.slug}/`), ...extraUrls];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url, index) => `  <url><loc>${url}</loc><lastmod>${built.day}</lastmod><changefreq>daily</changefreq><priority>${index === 0 ? "1.0" : url === directory ? "0.8" : "0.9"}</priority></url>`).join("\n")}\n</urlset>\n`;
 }
 
 async function cleanOldPages(totalPages) {
@@ -531,7 +532,7 @@ async function build() {
     }
   }
   await atomicWrite(path.join(ROOT, "llms.txt"), renderLlmsTxt({ sites, built, modelSlugs, models: pricedModels }));
-  await atomicWrite(path.join(ROOT, "sitemap.xml"), renderSitemap(totalPages, built, extraUrls));
+  await atomicWrite(path.join(ROOT, "sitemap.xml"), renderSitemap(built, extraUrls));
   process.stdout.write(`已生成完整指南首页、费用计算器、${totalPages} 个静态分页、${TOPICS.length} 个模型专题、${modelSlugs.length} 个模型报价页，共 ${sites.length} 家；页面时间 ${built.visible}\n`);
 }
 

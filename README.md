@@ -28,6 +28,6 @@ npm test       # 验证前 20 名、关键词正文、完整目录分页、SEO�
 
 ## GitHub Pages
 
-首次构建先设置 `EXPORT_DATA_API_KEY` 并运行 `npm run sync`。`npm run build` 和 `npm test` 需要已有本地快照。原始数据仅在本地或临时 runner 中使用，不提交。工作流每次从接口构建，校验后由 `python3 -I scripts/package-pages.py` 将 sitemap 对应页面及指定资源打包到空的 `dist/`，不回写仓库。只预览或发布 `dist/`，不要把仓库根目录作为公开站点。
+首次构建先设置 `EXPORT_DATA_API_KEY` 并运行 `npm run sync`。`npm run build` 和 `npm test` 需要已有本地快照。原始数据仅在本地或临时 runner 中使用，不提交。工作流每次从接口构建，校验后由 `python3 -I scripts/package-pages.py` 将 sitemap 对应页面、`/directory/` 导航中的后续分页及指定资源打包到空的 `dist/`，不回写仓库。只预览或发布 `dist/`，不要把仓库根目录作为公开站点。
 
 Pages 的 Source 选择 **GitHub Actions**。`.github/workflows/update-site.yml` 每天北京时间 09:33、13:33、17:33、21:33 同步并部署。
